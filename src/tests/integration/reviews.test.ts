@@ -5,12 +5,13 @@ import { Types } from "mongoose";
 import { afterEach, describe, expect, it } from "vitest";
 import { UserModel } from "../../models/users";
 import { RestaurantModel } from "../../models/restaurants";
+import { authHeaders } from './auth.helper';
 
 describe('GET /reviews', () => {
     it('returns all reviews', async () => {
         const response = await request(app)
             .get('/api/v1/reviews')
-            .set('x-api-key', 'test-key');
+            .set(authHeaders);
 
         expect(response.status).toBe(200);
         expect(response.body).toEqual(expect.any(Array));
@@ -44,7 +45,7 @@ describe('Review routes', () => {
 
         const created = await request(app)
             .post('/api/v1/reviews')
-            .set('x-api-key', 'test-key')
+            .set(authHeaders)
             .send({ user, restaurant, reviewText: 'Integration Test Review', date: new Date() });
 
         expect(created.status).toBe(201);
@@ -59,7 +60,7 @@ describe('Review routes', () => {
         const id = created.body._id as string;
         const retrieved = await request(app)
             .get(`/api/v1/reviews/${id}`)
-            .set('x-api-key', 'test-key');
+            .set(authHeaders);
 
         expect(retrieved.status).toBe(200);
         expect(retrieved.body._id).toBe(id);
@@ -68,7 +69,7 @@ describe('Review routes', () => {
 
         const updated = await request(app)
             .put(`/api/v1/reviews/${id}`)
-            .set('x-api-key', 'test-key')
+            .set(authHeaders)
             .send({ reviewText: 'Updated Test Review' });
 
         expect(updated.status).toBe(200);
@@ -81,21 +82,21 @@ describe('Review routes', () => {
 
         const deleted = await request(app)
             .delete(`/api/v1/reviews/${id}`)
-            .set('x-api-key', 'test-key');
+            .set(authHeaders);
 
         expect(deleted.status).toBe(200);
         expect(deleted.body).toEqual({ message: 'Review deleted successfully' });
 
         const afterDelete = await request(app)
             .get(`/api/v1/reviews/${id}`)
-            .set('x-api-key', 'test-key');
+            .set(authHeaders);
         expect(afterDelete.status).toBe(404);
     });
 
     it('returns 400 for an invalid review when creating', async () => {
         const response = await request(app)
             .post('/api/v1/reviews')
-            .set('x-api-key', 'test-key')
+            .set(authHeaders)
             .send({ user: 'Invalid Test User', reviewText: '', date: '' });
 
         expect(response.status).toBe(400);
@@ -107,7 +108,7 @@ describe('Review routes', () => {
 
         const response = await request(app)
             .put(`/api/v1/reviews/${user}`)
-            .set('x-api-key', 'test-key')
+            .set(authHeaders)
             .send({ reviewText: '' });
 
         expect(response.status).toBe(400);
@@ -119,14 +120,14 @@ describe('Review routes', () => {
 
         const getResponse = await request(app)
             .get(`/api/v1/reviews/${missingId}`)
-            .set('x-api-key', 'test-key');
+            .set(authHeaders);
         const updateResponse = await request(app)
             .put(`/api/v1/reviews/${missingId}`)
-            .set('x-api-key', 'test-key')
+            .set(authHeaders)
             .send({ reviewText: 'Missing Review' });
         const deleteResponse = await request(app)
             .delete(`/api/v1/reviews/${missingId}`)
-            .set('x-api-key', 'test-key');
+            .set(authHeaders);
 
         expect(getResponse.status).toBe(404);
         expect(updateResponse.status).toBe(404);

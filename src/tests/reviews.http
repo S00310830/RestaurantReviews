@@ -1,10 +1,11 @@
 @endpoint = http://localhost:3000/api/v1/reviews
+@token = replace-with-a-token-from-auth-login
 
 ### 
 # @name postAReview
 POST {{endpoint}} HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{token}}
 
 {
     "user": "6b01d1bc8f13946c6d32a025",
@@ -20,23 +21,23 @@ x-api-key: blahblah
 ###
 GET {{endpoint}}/{{newreview}} HTTP/3.0
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{token}}
 
 ###
 GET http://localhost:3000/api/v1/reviews HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{token}}
 
 
 ###
 DELETE  {{endpoint}}/{{newreview}} HTTP/3.0
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{token}}
 
 ###
 PUT  {{endpoint}}/{{newreview}} HTTP/3.0
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{token}}
 
 {
   "user": "507f1f77bcf86cd799439015",

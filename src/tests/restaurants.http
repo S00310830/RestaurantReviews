@@ -1,10 +1,11 @@
 @endpoint = http://localhost:3000/api/v1/restaurants
+@token = replace-with-a-token-from-auth-login
 
 ###
 # @name postARestaurant
 POST {{endpoint}} HTTP/1.1
 content-type: application/json
-x-api-key: 123
+Authorization: Bearer {{token}}
 
 {
     "restaurantName": "THE GREATEST TEST EVER",
@@ -17,17 +18,17 @@ x-api-key: 123
 ###
 GET {{endpoint}}/{{newrestaurant}} HTTP/1.1
 content-type: application/json
-x-api-key: 123
+Authorization: Bearer {{token}}
 
 ###
 GET {{endpoint}} HTTP/1.1
 content-type: application/json
-x-api-key: 123
+Authorization: Bearer {{token}}
 
 ###
 PUT {{endpoint}}/{{newrestaurant}} HTTP/1.1
 content-type: application/json
-x-api-key: 123
+Authorization: Bearer {{token}}
 
 {
     "restaurantName": "Updated Integration Test Restaurant",
@@ -37,3 +38,4 @@ x-api-key: 123
 ###
 DELETE {{endpoint}}/{{newrestaurant}} HTTP/1.1
 content-type: application/json
+Authorization: Bearer {{token}}

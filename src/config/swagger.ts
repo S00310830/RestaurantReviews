@@ -8,6 +8,16 @@ const options: swaggerJSDoc.Options = {
             version: '1.0.0',
             description: 'REST API for managing restaurant reviews'
         },
+        components: {
+            securitySchemes: {
+                BearerAuth: {
+                    type: 'http',
+                    scheme: 'bearer',
+                    bearerFormat: 'JWT'
+                }
+            }
+        },
+        security: [{ BearerAuth: [] }],
         servers: [
             {
                 url: "/api/v1",

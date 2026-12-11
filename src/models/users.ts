@@ -21,13 +21,28 @@ import { z } from 'zod';
  */
 
 export const createUserZSchema = z.object({
-  name: z.string().trim(),
-  email: z.string().trim()
+  name: z.string().trim().min(1).max(100),
+  email: z.string().trim().email().transform((email) => email.toLowerCase())
+});
+
+export const registerUserZSchema = z.object({
+  name: z.string().trim().min(1).max(100),
+  email: z.string().trim().email().transform((email) => email.toLowerCase()),
+  password: z.string()
+    .min(8)
+    .refine((password) => Buffer.byteLength(password, 'utf8') <= 72, 'Password must be at most 72 bytes')
+});
+
+export const loginUserZSchema = z.object({
+  email: z.string().trim().email().transform((email) => email.toLowerCase()),
+  password: z.string().min(1)
 });
 
 export interface IUser {
   name: string;
   email: string;
+  passwordHash?: string;
+  googleId?: string;
 }
 
 const userSchema = new Schema({
@@ -40,8 +55,19 @@ const userSchema = new Schema({
         type: String,
         trim: true,
         required: true,
-        unique: true
-    }
+        unique: true,
+        lowercase: true
+    },
+    passwordHash: {
+        type: String,
+        select: false
+    },
+    googleId: {
+        type: String,
+        unique: true,
+        sparse: true,
+        select: false
+    },
 },
     { timestamps: true }
 );
