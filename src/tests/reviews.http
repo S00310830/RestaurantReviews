@@ -36,7 +36,7 @@ Authorization: Bearer {{token}}
 @newreview = {{postAReview.response.body._id}}
 
 ###
-GET {{endpoint}}/{{newreview}} HTTP/3.0
+GET {{endpoint}}/{{newreview}} HTTP/1.1
 content-type: application/json
 Authorization: Bearer {{token}}
 
@@ -47,18 +47,15 @@ Authorization: Bearer {{token}}
 
 
 ###
-DELETE  {{endpoint}}/{{newreview}} HTTP/3.0
+DELETE  {{endpoint}}/{{newreview}} HTTP/1.1
 content-type: application/json
 Authorization: Bearer {{token}}
 
 ###
-PUT  {{endpoint}}/{{newreview}} HTTP/3.0
+PUT  {{endpoint}}/{{newreview}} HTTP/1.1
 content-type: application/json
 Authorization: Bearer {{token}}
 
 {
-  "user": "507f1f77bcf86cd799439015",
-  "restaurant": "507f1f77bcf86cd799439013",
-  "reviewText": "Updated review text.",
-  "date": "2024-06-02T00:00:00.000Z"
+  "reviewText": "Updated review text."
 }
