@@ -1,5 +1,21 @@
 @endpoint = http://localhost:3000/api/v1/restaurants
-@token = replace-with-a-token-from-auth-login
+@authEndpoint = http://localhost:3000/api/v1/auth
+@email = restaurant-http-{{$timestamp}}@example.com
+@password = change-this-password-123
+
+### Register and obtain an authentication token
+# @name register
+POST {{authEndpoint}}/register HTTP/1.1
+content-type: application/json
+
+{
+    "name": "Restaurant HTTP Test User",
+    "email": "{{email}}",
+    "password": "{{password}}"
+}
+
+###
+@token = {{register.response.body.token}}
 
 ###
 # @name postARestaurant
