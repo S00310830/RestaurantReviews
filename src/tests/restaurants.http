@@ -1,10 +1,27 @@
 @endpoint = http://localhost:3000/api/v1/restaurants
+@authEndpoint = http://localhost:3000/api/v1/auth
+@email = restaurant-http-{{$timestamp}}@example.com
+@password = change-this-password-123
+
+### Register and obtain an authentication token
+# @name register
+POST {{authEndpoint}}/register HTTP/1.1
+content-type: application/json
+
+{
+    "name": "Restaurant HTTP Test User",
+    "email": "{{email}}",
+    "password": "{{password}}"
+}
+
+###
+@token = {{register.response.body.token}}
 
 ###
 # @name postARestaurant
 POST {{endpoint}} HTTP/1.1
 content-type: application/json
-x-api-key: 123
+Authorization: Bearer {{token}}
 
 {
     "restaurantName": "THE GREATEST TEST EVER",
@@ -17,17 +34,17 @@ x-api-key: 123
 ###
 GET {{endpoint}}/{{newrestaurant}} HTTP/1.1
 content-type: application/json
-x-api-key: 123
+Authorization: Bearer {{token}}
 
 ###
 GET {{endpoint}} HTTP/1.1
 content-type: application/json
-x-api-key: 123
+Authorization: Bearer {{token}}
 
 ###
 PUT {{endpoint}}/{{newrestaurant}} HTTP/1.1
 content-type: application/json
-x-api-key: 123
+Authorization: Bearer {{token}}
 
 {
     "restaurantName": "Updated Integration Test Restaurant",
@@ -37,3 +54,4 @@ x-api-key: 123
 ###
 DELETE {{endpoint}}/{{newrestaurant}} HTTP/1.1
 content-type: application/json
+Authorization: Bearer {{token}}

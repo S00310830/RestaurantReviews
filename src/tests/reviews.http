@@ -1,13 +1,31 @@
 @endpoint = http://localhost:3000/api/v1/reviews
+@authEndpoint = http://localhost:3000/api/v1/auth
+@email = review-http-{{$timestamp}}@example.com
+@password = change-this-password-123
+
+### Register and obtain an authentication token
+# @name register
+POST {{authEndpoint}}/register HTTP/1.1
+content-type: application/json
+
+{
+    "name": "Review HTTP Test User",
+    "email": "{{email}}",
+    "password": "{{password}}"
+}
+
+###
+@token = {{register.response.body.token}}
+@reviewUser = {{register.response.body.user.id}}
 
 ### 
 # @name postAReview
 POST {{endpoint}} HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{token}}
 
 {
-    "user": "6b01d1bc8f13946c6d32a025",
+    "user": "{{reviewUser}}",
     "restaurant": "6b01d26b409c134331fed7b9",
     "reviewText": "This is a test review.",
     "date": "2025-12-01T00:00:00.000Z"
@@ -18,29 +36,26 @@ x-api-key: blahblah
 @newreview = {{postAReview.response.body._id}}
 
 ###
-GET {{endpoint}}/{{newreview}} HTTP/3.0
+GET {{endpoint}}/{{newreview}} HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{token}}
 
 ###
 GET http://localhost:3000/api/v1/reviews HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{token}}
 
 
 ###
-DELETE  {{endpoint}}/{{newreview}} HTTP/3.0
+DELETE  {{endpoint}}/{{newreview}} HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{token}}
 
 ###
-PUT  {{endpoint}}/{{newreview}} HTTP/3.0
+PUT  {{endpoint}}/{{newreview}} HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
+Authorization: Bearer {{token}}
 
 {
-  "user": "507f1f77bcf86cd799439015",
-  "restaurant": "507f1f77bcf86cd799439013",
-  "reviewText": "Updated review text.",
-  "date": "2024-06-02T00:00:00.000Z"
+  "reviewText": "Updated review text."
 }

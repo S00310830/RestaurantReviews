@@ -1,40 +1,43 @@
-@endpoint = http://localhost:3000/api/v1/users
+@endpoint = http://localhost:3000/api/v1
+@email = assignment-test@example.com
 
-###
-# @name postAUser
-POST {{endpoint}} HTTP/1.1
+### Register once (use an unused email address)
+# @name register
+POST {{endpoint}}/auth/register HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
 
 {
-    "name": "test-user",
-    "email": "test-user@example.com"
+  "name": "Assignment Test User",
+  "email": "{{email}}",
+  "password": "change-this-password-123"
 }
 
 ###
-@newuser = {{postAUser.response.body._id}}
+@token = {{register.response.body.token}}
 
-###
-GET {{endpoint}}/{{newuser}} HTTP/3.0
-content-type: application/json
-x-api-key: blahblah
+### Protected route without a token (expected 401)
+GET {{endpoint}}/restaurants HTTP/1.1
 
-###
-GET http://localhost:3000/api/v1/users HTTP/1.1
-content-type: application/json
-x-api-key: blahblah
+### Protected route with a valid token (expected 200)
+GET {{endpoint}}/restaurants HTTP/1.1
+Authorization: Bearer {{token}}
 
-###
-DELETE {{endpoint}}/{{newuser}} HTTP/3.0
+### Register the same email again (expected 409)
+POST {{endpoint}}/auth/register HTTP/1.1
 content-type: application/json
-x-api-key: blahblah
-
-###
-PUT {{endpoint}}/{{newuser}} HTTP/3.0
-content-type: application/json
-x-api-key: blahblah
 
 {
-  "name": "test-user",
-  "email": "test-user@example.com"
+  "name": "Duplicate Test User",
+  "email": "{{email}}",
+  "password": "change-this-password-123"
+}
+
+### Log in with the account
+# @name login
+POST {{endpoint}}/auth/login HTTP/1.1
+content-type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "change-this-password-123"
 }

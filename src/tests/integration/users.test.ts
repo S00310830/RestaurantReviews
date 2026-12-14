@@ -5,6 +5,7 @@ import { app } from '../../app';
 import { UserModel } from '../../models/users';
 import { RestaurantModel } from '../../models/restaurants';
 import { ReviewModel } from '../../models/reviews';
+import { authHeaders } from './auth.helper';
 
 describe('User routes', () => {
     const email = `integration-${new Types.ObjectId().toString()}@example.com`;
@@ -16,7 +17,7 @@ describe('User routes', () => {
     it('creates, retrieves, updates, and deletes a user', async () => {
         const created = await request(app)
             .post('/api/v1/users')
-            .set('x-api-key', 'test-key')
+            .set(authHeaders)
             .send({ name: 'Integration Test User', email });
 
         expect(created.status).toBe(201);
@@ -29,7 +30,7 @@ describe('User routes', () => {
         const id = created.body._id as string;
         const retrieved = await request(app)
             .get(`/api/v1/users/${id}`)
-            .set('x-api-key', 'test-key');
+            .set(authHeaders);
 
         expect(retrieved.status).toBe(200);
         expect(retrieved.body._id).toBe(id);
@@ -40,7 +41,7 @@ describe('User routes', () => {
 
         const updated = await request(app)
             .put(`/api/v1/users/${id}`)
-            .set('x-api-key', 'test-key')
+            .set(authHeaders)
             .send({ name: 'Updated Integration User', email });
 
         expect(updated.status).toBe(200);
@@ -51,14 +52,14 @@ describe('User routes', () => {
 
         const deleted = await request(app)
             .delete(`/api/v1/users/${id}`)
-            .set('x-api-key', 'test-key');
+            .set(authHeaders);
 
         expect(deleted.status).toBe(200);
         expect(deleted.body).toEqual({ message: 'User deleted successfully' });
 
         const afterDelete = await request(app)
             .get(`/api/v1/users/${id}`)
-            .set('x-api-key', 'test-key');
+            .set(authHeaders);
         expect(afterDelete.status).toBe(404);
     });
 
@@ -66,7 +67,7 @@ describe('User routes', () => {
         const nonExistentId = new Types.ObjectId().toString();
         const response = await request(app)
             .get(`/api/v1/users/${nonExistentId}`)
-            .set('x-api-key', 'test-key');
+            .set(authHeaders);
         expect(response.status).toBe(404);
         expect(response.body).toEqual({ message: 'User not found' });
     });
@@ -74,16 +75,16 @@ describe('User routes', () => {
     it('returns 400 for invalid user data', async () => {
         const response = await request(app)
             .post('/api/v1/users')
-            .set('x-api-key', 'test-key')
+            .set(authHeaders)
             .send({ name: '', email: 'invalid-email' });
         expect(response.status).toBe(400);
-        expect(response.body.message).toBe('Error creating user');
+        expect(response.body.message).toBe('Validation failed');
     });
 
     it('returns 400 for invalid user ID', async () => {
         const response = await request(app)
             .get('/api/v1/users/invalid-id')
-            .set('x-api-key', 'test-key');
+            .set(authHeaders);
         expect(response.status).toBe(400);
         expect(response.body.message).toBe('Error fetching user');
     });
@@ -109,7 +110,7 @@ describe('User routes', () => {
         const userId = user._id.toString();
         const deleted = await request(app)
             .delete(`/api/v1/users/${userId}`)
-            .set('x-api-key', 'test-key');
+            .set(authHeaders);
 
         expect(deleted.status).toBe(200);
         expect(await ReviewModel.findById(review._id)).toBeNull();
